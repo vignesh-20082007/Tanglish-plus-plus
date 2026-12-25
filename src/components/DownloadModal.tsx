@@ -48,6 +48,18 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({ isOpen, onClose })
 
   if (!isOpen) return null;
 
+  const isLocalhost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+  const portableExeUrl = isLocalhost
+    ? `${import.meta.env.BASE_URL}downloads/Tanglish-IDE-Portable.exe`
+    : 'https://github.com/vignesh-20082007/Tanglish-plus-plus/releases/latest/download/Tanglish-IDE-Portable.exe';
+
+  const setupExeUrl = isLocalhost
+    ? `${import.meta.env.BASE_URL}downloads/Tanglish-IDE-Setup.exe`
+    : 'https://github.com/vignesh-20082007/Tanglish-plus-plus/releases/latest/download/Tanglish-IDE-Setup.exe';
+
   const triggerDownload = (fileName: string) => {
     setDownloadedItem(fileName);
     setTimeout(() => setDownloadedItem(null), 3000);
@@ -150,7 +162,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({ isOpen, onClose })
               {/* Windows Download Buttons */}
               <div className="space-y-2 pt-2 border-t border-slate-800/80">
                 <a
-                  href="https://github.com/vignesh-20082007/Tanglish-plus-plus/releases/latest/download/Tanglish-IDE-Portable.exe"
+                  href={portableExeUrl}
                   download="Tanglish-IDE-Portable.exe"
                   onClick={() => triggerDownload('Tanglish-IDE-Portable.exe')}
                   className="flex items-center justify-between w-full px-3.5 py-2 rounded-xl text-xs font-mono font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 active:bg-cyan-500 transition-all shadow-md shadow-cyan-500/25 group cursor-pointer"
@@ -164,7 +176,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({ isOpen, onClose })
                 </a>
 
                 <a
-                  href="https://github.com/vignesh-20082007/Tanglish-plus-plus/releases/latest/download/Tanglish-IDE-Setup.exe"
+                  href={setupExeUrl}
                   download="Tanglish-IDE-Setup.exe"
                   onClick={() => triggerDownload('Tanglish-IDE-Setup.exe')}
                   className="flex items-center justify-between w-full px-3.5 py-2 rounded-xl text-xs font-mono text-slate-200 bg-slate-800/80 hover:bg-slate-700 hover:text-white border border-slate-700 transition-all group cursor-pointer"
