@@ -43,8 +43,7 @@ sollu("Vaipaadu mudinthathu!")
 # Uses: kelu() input modal, int(), iruntha, illatti, illana
 
 peyar = kelu("Unga peyar enna? (Enter your name):")
-mark_str = kelu("Maths mark evvalavu? (Enter mark out of 100):")
-mark = int(mark_str)
+mark = int(kelu("Maths mark evvalavu? (Enter mark out of 100):"))
 
 sollu("================================")
 sollu("Student Report:", peyar)

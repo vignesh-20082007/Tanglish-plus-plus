@@ -258,6 +258,7 @@ export class Evaluator {
   private onRequestInput: (promptText: string) => Promise<string>;
   private isCancelled: () => boolean;
   private modules: Record<string, Record<string, any>>;
+  private numericInputDepth: number = 0;
 
   constructor(options: EvaluatorOptions = {}) {
     this.onPrint = options.onPrint || (t => console.log(t));
@@ -291,9 +292,16 @@ export class Evaluator {
     // 2. kelu (input modal)
     this.globalEnv.define(
       'kelu',
-      new BuiltinFunction('kelu', async (_, args) => {
-        const promptText = args.length > 0 ? this.formatValue(args[0]) : '';
-        const inputResult = await this.onRequestInput(promptText);
+      new BuiltinFunction('kelu', async (evaluator, args, _kwargs, line, col) => {
+        const promptText = args.length > 0 ? evaluator.formatValue(args[0]) : '';
+        const inputResult = await evaluator.onRequestInput(promptText);
+        if (evaluator.numericInputDepth === 0 && /^-?\d+(\.\d+)?$/.test(inputResult.trim())) {
+          throw new ValueError(
+            `Illegal datatype: expected string/char input, got number '${inputResult.trim()}'. Use int(kelu(...)) for integer input.`,
+            line,
+            col
+          );
+        }
         return inputResult;
       })
     );
@@ -1287,9 +1295,17 @@ export class Evaluator {
   private async evaluateCall(expr: CallExpr): Promise<any> {
     const callee = await this.evaluateExpression(expr.callee);
 
+    const isNumericCast =
+      callee instanceof BuiltinFunction && (callee.name === 'int' || callee.name === 'float');
+    if (isNumericCast) this.numericInputDepth++;
+
     const evaluatedArgs: any[] = [];
-    for (const arg of expr.args) {
-      evaluatedArgs.push(await this.evaluateExpression(arg));
+    try {
+      for (const arg of expr.args) {
+        evaluatedArgs.push(await this.evaluateExpression(arg));
+      }
+    } finally {
+      if (isNumericCast) this.numericInputDepth--;
     }
 
     const evaluatedKwargs: Record<string, any> = {};
